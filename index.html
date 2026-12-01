@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Teorema Lingkaran SMA</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='none' stroke='%230969da' stroke-width='3'/></svg>">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <h1>Teorema Lingkaran SMA</h1>
+                <p>Belajar dari Nol: Kenal Istilah, Simulasi Interaktif, Contoh Bertahap, dan Kuis</p>
+            </div>
+            <nav class="main-nav" aria-label="Navigasi utama">
+                <button class="nav-btn active" data-tab="dasar">0. Mulai dari Nol</button>
+                <button class="nav-btn" data-tab="simulasi">1. Simulasi Interaktif</button>
+                <button class="nav-btn" data-tab="materi">2. 11 Teorema &amp; Contoh</button>
+                <button class="nav-btn" data-tab="kuis">3. Kuis Latihan</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- TAB 0: MULAI DARI NOL -->
+        <section id="tab-dasar" class="tab-panel active">
+            <div class="roadmap-banner">
+                <strong>Alur Belajar yang Disarankan:</strong>
+                <span>① Kenali bagian lingkaran di bawah</span> &rarr;
+                <span>② Geser gambar di <em>Simulasi</em></span> &rarr;
+                <span>③ Baca langkah contoh di <em>Materi</em></span> &rarr;
+                <span>④ Uji diri di <em>Kuis</em></span>
+            </div>
+
+            <div class="dasar-layout">
+                <div class="canvas-card">
+                    <div class="canvas-toolbar">
+                        <span class="hint-text">Klik salah satu tombol istilah untuk menyorot bagiannya pada gambar.</span>
+                    </div>
+                    <div class="parts-btns" id="parts-btns"></div>
+                    <div class="parts-svg-wrap" id="parts-svg-wrap"></div>
+                </div>
+
+                <aside class="info-card">
+                    <div class="part-badge" id="part-badge">Bagian Lingkaran</div>
+                    <h2 id="part-title">Pilih Istilah Lingkaran</h2>
+                    <p class="mod-desc" id="part-plain"></p>
+
+                    <div class="analogy-box" id="part-analogy"></div>
+
+                    <div class="tip-box" id="part-fact"></div>
+
+                    <div class="symbol-guide">
+                        <h3>Cara Membaca Simbol di Soal</h3>
+                        <ul>
+                            <li><strong>&ang;APB</strong> artinya <em>sudut yang ujung runcingnya ada di huruf tengah (<strong>P</strong>)</em>, diapit garis PA dan PB.</li>
+                            <li><strong>&ang;AOB</strong> artinya sudut di pusat lingkaran (<strong>O</strong>).</li>
+                            <li><strong>r</strong> = jari-jari, sedangkan <strong>d = 2 &times; r</strong> = diameter.</li>
+                            <li>Simbol <strong>&perp;</strong> artinya tegak lurus (membentuk sudut siku-siku <strong>90&deg;</strong>).</li>
+                        </ul>
+                        <button class="primary-btn" id="btn-start-sim" style="margin-top:8px;">Lanjut ke Simulasi Interaktif &rarr;</button>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- TAB 1: SIMULASI INTERAKTIF -->
+        <section id="tab-simulasi" class="tab-panel">
+            <div class="module-bar" id="module-bar">
+                <button class="mod-btn active" data-mod="central">Sudut Pusat &amp; Keliling</button>
+                <button class="mod-btn" data-mod="cyclic">Segi Empat Tali Busur</button>
+                <button class="mod-btn" data-mod="tangent">Garis Singgung (90°)</button>
+                <button class="mod-btn" data-mod="alternate">Sudut Garis Singgung</button>
+                <button class="mod-btn" data-mod="power">Potongan Tali Busur &amp; Sekan</button>
+                <button class="mod-btn" data-mod="chord">Apotema &amp; Tali Busur</button>
+            </div>
+
+            <div class="sim-layout">
+                <div class="canvas-card">
+                    <div class="canvas-toolbar">
+                        <span class="hint-text" id="canvas-hint">Geser titik berwarna pada lingkaran untuk melihat perubahan sudut.</span>
+                        <div class="toolbar-actions" id="toolbar-actions"></div>
+                    </div>
+                    <div class="canvas-wrap">
+                        <canvas id="geo-canvas" width="560" height="460"></canvas>
+                    </div>
+                </div>
+
+                <aside class="info-card">
+                    <h2 id="mod-title">Sudut Pusat &amp; Sudut Keliling</h2>
+                    <p class="mod-desc" id="mod-desc"></p>
+
+                    <div class="formula-box" id="mod-formula"></div>
+
+                    <div class="live-box">
+                        <h3>Hasil Pengukuran Langsung</h3>
+                        <div id="live-values" class="live-values"></div>
+                    </div>
+
+                    <div class="tip-box" id="mod-tip"></div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- TAB 2: 11 TEOREMA LINGKARAN -->
+        <section id="tab-materi" class="tab-panel">
+            <div class="section-head">
+                <h2>11 Teorema Lingkaran Lengkap</h2>
+                <p>Dibahas urut dari dasar sampai lanjutan, lengkap dengan cara mudah memahaminya, rumus, dan contoh soal bertahap.</p>
+            </div>
+            <div class="theorem-jump" id="theorem-jump"></div>
+            <div id="materi-grid" class="theorem-list"></div>
+        </section>
+
+        <!-- TAB 3: KUIS LATIHAN -->
+        <section id="tab-kuis" class="tab-panel">
+            <div class="quiz-header">
+                <div>
+                    <h2>Kuis Teorema Lingkaran SMA</h2>
+                    <p>Pilih jawaban yang tepat, lalu klik <strong>Cek Jawaban</strong> untuk melihat pembahasan langkah demi langkah.</p>
+                </div>
+                <div class="quiz-stats">
+                    <div class="stat-pill">Soal: <strong id="quiz-progress">1 / 12</strong></div>
+                    <div class="stat-pill">Skor: <strong id="quiz-score">0</strong></div>
+                </div>
+            </div>
+
+            <div class="quiz-filter">
+                <label for="quiz-topic-filter">Filter Topik:</label>
+                <select id="quiz-topic-filter">
+                    <option value="all">Semua Topik (12 Soal)</option>
+                    <option value="central">Sudut Pusat, Keliling &amp; Apotema</option>
+                    <option value="cyclic">Segi Empat Tali Busur</option>
+                    <option value="tangent">Garis Singgung Lingkaran</option>
+                    <option value="power">Potongan Tali Busur &amp; Sekan</option>
+                </select>
+                <button id="quiz-reset-btn" class="secondary-btn">Ulangi Kuis</button>
+            </div>
+
+            <div class="quiz-card">
+                <div class="quiz-meta">
+                    <span class="badge" id="q-topic-badge">Topik</span>
+                    <span class="badge badge-level" id="q-level-badge">Level</span>
+                </div>
+
+                <div class="quiz-body">
+                    <div class="quiz-diagram" id="q-diagram"></div>
+                    <div class="quiz-content">
+                        <p class="q-text" id="q-text"></p>
+                        <div class="q-options" id="q-options"></div>
+
+                        <div class="quiz-actions">
+                            <button id="btn-check" class="primary-btn">Cek Jawaban</button>
+                            <button id="btn-prev" class="secondary-btn">Sebelumnya</button>
+                            <button id="btn-next" class="secondary-btn">Berikutnya</button>
+                        </div>
+
+                        <div id="q-feedback" class="feedback-box hidden"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
