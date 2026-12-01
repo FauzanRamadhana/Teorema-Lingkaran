@@ -96,6 +96,13 @@ const CIRCLE_PARTS = [
         analogy: "Analogi: Jalan raya datar yang disentuh oleh roda mobil di bagian paling bawah ban.",
         fact: "Fakta Penting: Garis singgung selalu membentuk sudut siku-siku 90° dengan jari-jari di titik sentuhnya.",
     },
+    {
+        id: "sekan",
+        label: "Sekan (Garis Potong)",
+        plain: "Garis lurus yang menembus dan memotong lingkaran di dua titik berbeda (kelanjutan dari tali busur ke luar lingkaran).",
+        analogy: "Analogi: Tusuk sate yang menembus bakso bulat dari sisi satu sampai tembus ke sisi lainnya.",
+        fact: "Fakta Penting: Kalau garis sekan ditarik dari titik luar P menembus A dan B, berlaku rumus panjang dari P: PA × PB!",
+    },
 ];
 
 let selectedPart = "pusat";
@@ -163,6 +170,13 @@ function renderBasicParts() {
               stroke="${hl("jari") ? "#0969da" : "#94a3b8"}"
               stroke-width="${hl("jari") ? "3.5" : "1.8"}"/>
         <text x="188" y="96" font-size="11" font-weight="bold" fill="${hl("jari") ? "#0969da" : "#94a3b8"}">r</text>
+
+        <!-- Garis sekan (memotong di dua titik atas-kiri) -->
+        <line x1="40" y1="95" x2="215" y2="25"
+              stroke="${hl("sekan") ? "#0969da" : "#94a3b8"}"
+              stroke-width="${hl("sekan") ? "3.2" : "1.8"}"
+              stroke-dasharray="${hl("sekan") ? "none" : "5 4"}"/>
+        <text x="58" y="68" font-size="11" font-weight="bold" fill="${hl("sekan") ? "#0969da" : "#94a3b8"}">Sekan</text>
 
         <!-- Garis singgung tepat menyinggung titik (230, 245.26) pada sudut 60 deg -->
         <line x1="156.4" y1="287.8" x2="303.6" y2="202.8"
@@ -238,7 +252,8 @@ const state = {
         secantOffset2: -0.22,
     },
     chord: {
-        ang: 0.95, // controls symmetric chord AB around bottom or right
+        ang: 0.95, // controls symmetric chord AB around bottom
+        showEqual: false,
     },
 };
 
@@ -748,13 +763,48 @@ function renderChord() {
     const omCm = dist(O, M) / 15.5;
     const amCm = dist(A, M) / 15.5;
     const mbCm = dist(M, B) / 15.5;
+    const centralDeg = (2 * halfSpan * DEG).toFixed(0);
 
-    updateLiveValues([
+    const rows = [
         { label: "Jari-jari (OA = r)", val: `${rCm.toFixed(1)} cm`, cls: "c-blue" },
         { label: "Apotema (OM ⊥ AB)", val: `${omCm.toFixed(1)} cm`, cls: "c-red" },
         { label: "Panjang AM & MB", val: `AM = ${amCm.toFixed(1)} cm, MB = ${mbCm.toFixed(1)} cm`, cls: "c-green" },
         { label: "Total Tali Busur AB", val: `${(amCm + mbCm).toFixed(1)} cm`, cls: "c-green" },
-    ]);
+    ];
+
+    if (state.chord.showEqual) {
+        const base2 = -Math.PI / 2 - 0.35; // upper chord with identical halfSpan
+        const C = ptOnCircle(CX, CY, R, base2 - halfSpan);
+        const D = ptOnCircle(CX, CY, R, base2 + halfSpan);
+        const N = { x: (C.x + D.x) / 2, y: (C.y + D.y) / 2 };
+
+        drawLine(O, C, "#8250df", 1.8, true);
+        drawLine(O, D, "#8250df", 1.8, true);
+        drawLine(C, D, "#8250df", 2.4);
+        drawLine(O, N, "#b56500", 2.2);
+        drawRightAngleMarker(N, O, D, 11, "#b56500");
+
+        ctx.fillStyle = "#b56500";
+        ctx.beginPath();
+        ctx.arc(N.x, N.y, 4.5, 0, 2 * Math.PI);
+        ctx.fill();
+        drawLabel("N", N.x - 12, N.y - 14, "#b56500", true);
+        drawHandle(C, "C", "#8250df");
+        drawHandle(D, "D", "#8250df");
+
+        rows.push({
+            label: "Tali Busur Kembar CD",
+            val: `${(amCm + mbCm).toFixed(1)} cm (ON = ${omCm.toFixed(1)} cm)`,
+            cls: "c-purple",
+        });
+        rows.push({
+            label: "Sudut Pusat ∠AOB = ∠COD",
+            val: `${centralDeg}°`,
+            cls: "c-amber",
+        });
+    }
+
+    updateLiveValues(rows);
 }
 
 // ==================== INTERAKSI DRAG (MOUSE & TOUCH) ====================
@@ -1009,13 +1059,22 @@ const MOD_INFO = {
         },
     },
     chord: {
-        title: "Apotema & Pembagi Tali Busur",
-        desc: "Garis tegak lurus dari pusat O ke tali busur AB (apotema OM) selalu membagi tali busur AB menjadi dua bagian sama panjang (AM = MB).",
-        formula: "AM = MB = ½ AB   |   r² = OM² + AM²",
-        tip: "Tips: Karena ΔOAM siku-siku di M, jika diketahui jari-jari dan panjang tali busur, jarak apotema OM bisa dicari pakai Pythagoras.",
+        title: "Apotema & Tali Busur Sama Panjang",
+        desc: "Garis tegak lurus dari pusat O ke tali busur AB (apotema OM) membagi AB menjadi dua sama panjang (AM = MB). Dua tali busur sama panjang juga selalu berjarak sama dari pusat (OM = ON).",
+        formula: "AM = MB = ½ AB   |   Jika AB = CD maka OM = ON & ∠AOB = ∠COD",
+        tip: "Tips: Klik '+ Tali Busur Kembar (Teorema 9)' untuk melihat bukti bahwa jarak OM dan ON selalu sama selama panjang tali busurnya sama!",
         hint: "Geser titik A atau B untuk mengubah panjang tali busur AB.",
         actions: () => {
-            document.getElementById("toolbar-actions").innerHTML = "";
+            const wrap = document.getElementById("toolbar-actions");
+            wrap.innerHTML = "";
+            const btnEq = document.createElement("button");
+            btnEq.className = "mini-btn" + (state.chord.showEqual ? " active-toggle" : "");
+            btnEq.textContent = state.chord.showEqual ? "Sembunyikan CD" : "+ Tali Busur Kembar (Teorema 9)";
+            btnEq.onclick = () => {
+                state.chord.showEqual = !state.chord.showEqual;
+                loadModule("chord");
+            };
+            wrap.appendChild(btnEq);
         },
     },
 };
@@ -1049,11 +1108,186 @@ document.querySelectorAll(".mod-btn").forEach((btn) => {
     btn.addEventListener("click", () => loadModule(btn.dataset.mod));
 });
 
-// ==================== TAB 2: 11 TEOREMA LINGKARAN LENGKAP ====================
+// ==================== TAB 2: 11 TEOREMA LINGKARAN (SESUAI VIDEO REFERENSI) ====================
 const MATERI_LIST = [
     {
-        short: "1. Apotema & Tali Busur",
-        title: "Teorema 1: Garis dari Pusat Tegak Lurus Tali Busur (Apotema)",
+        short: "1. Busur Sama",
+        title: "Teorema 1: Sudut Keliling Menghadap Busur Sama Bernilai Sama",
+        simMod: "central",
+        svg: `<svg width="210" height="150" viewBox="0 0 210 150">
+            <circle cx="105" cy="75" r="54" fill="none" stroke="#334155" stroke-width="2"/>
+            <line x1="65" y1="112" x2="82" y2="26" stroke="#1a7f37" stroke-width="1.8"/>
+            <line x1="145" y1="112" x2="82" y2="26" stroke="#1a7f37" stroke-width="1.8"/>
+            <line x1="65" y1="112" x2="132" y2="28" stroke="#8250df" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <line x1="145" y1="112" x2="132" y2="28" stroke="#8250df" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <text x="80" y="19" font-size="11" fill="#1a7f37" font-weight="bold">P (α)</text>
+            <text x="134" y="21" font-size="11" fill="#8250df" font-weight="bold">Q (α)</text>
+            <text x="54" y="122" font-size="11">A</text><text x="152" y="122" font-size="11">B</text>
+        </svg>`,
+        plain: "Sudut-sudut keliling yang menghadap busur yang sama (ujung kakinya sama-sama menempel di A dan B) besarnya selalu sama.",
+        easy: "Cara Mudah Memahami: Bayangkan layar bioskop AB. Mau duduk di kursi P atau kursi Q di deretan lengkung yang sama, sudut pandang ke layar AB tetap sama lebar!",
+        formula: "∠APB = ∠AQB",
+        syarat: "Titik P dan Q harus berada di lengkungan busur yang sama (tidak menyeberang garis AB).",
+        soal: "Jika ∠APB = 42°, berapakah besar ∠AQB yang menghadap busur AB sama?",
+        steps: [
+            "Pastikan kaki ∠APB dan ∠AQB sama-sama bertumpu di titik A dan B.",
+            "Cek bahwa P dan Q berada di sisi lengkungan yang sama.",
+            "Langsung simpulkan: ∠AQB = ∠APB = 42°.",
+        ],
+    },
+    {
+        short: "2. Sudut Pusat & Keliling",
+        title: "Teorema 2: Sudut Pusat = 2 × Sudut Keliling",
+        simMod: "central",
+        svg: `<svg width="210" height="150" viewBox="0 0 210 150">
+            <circle cx="105" cy="75" r="55" fill="none" stroke="#334155" stroke-width="2"/>
+            <line x1="105" y1="75" x2="62" y2="110" stroke="#0969da" stroke-width="2"/>
+            <line x1="105" y1="75" x2="148" y2="110" stroke="#0969da" stroke-width="2"/>
+            <line x1="115" y1="21" x2="62" y2="110" stroke="#1a7f37" stroke-width="1.8"/>
+            <line x1="115" y1="21" x2="148" y2="110" stroke="#1a7f37" stroke-width="1.8"/>
+            <circle cx="105" cy="75" r="3" fill="#0969da"/>
+            <text x="105" y="97" font-size="11" fill="#0969da" text-anchor="middle" font-weight="bold">2α</text>
+            <text x="114" y="42" font-size="11" fill="#1a7f37" text-anchor="middle" font-weight="bold">α</text>
+            <text x="52" y="120" font-size="11">A</text><text x="155" y="120" font-size="11">B</text>
+            <text x="116" y="14" font-size="11" fill="#1a7f37" font-weight="bold">P</text><text x="95" y="72" font-size="11">O</text>
+        </svg>`,
+        plain: "Sudut yang puncaknya di pusat lingkaran (O) besarnya selalu tepat 2 kali lipat sudut yang puncaknya di tepi lingkaran (P), asalkan menghadap busur yang sama.",
+        easy: "Cara Mudah Memahami: Titik di tengah (O) lebih dekat ke busur dibanding titik di tepi (P), sehingga bukaannya selalu dua kali lebih lebar (perbandingan 2 : 1).",
+        formula: "∠AOB = 2 × ∠APB   atau   ∠APB = ½ × ∠AOB",
+        syarat: "Kaki kedua sudut harus bertumpu pada dua titik yang sama (A dan B) di busur yang sama.",
+        soal: "Diketahui sudut keliling ∠APB = 35°. Berapakah besar sudut pusat ∠AOB?",
+        steps: [
+            "Cek ujung kaki sudut: keduanya menempel di titik A dan B.",
+            "Karena ∠AOB di pusat O, besarnya 2 × sudut keliling ∠APB.",
+            "Hitung: ∠AOB = 2 × 35° = 70°.",
+        ],
+    },
+    {
+        short: "3. Setengah Lingkaran (90°)",
+        title: "Teorema 3: Sudut dalam Setengah Lingkaran = 90° (Teorema Thales)",
+        simMod: "central",
+        svg: `<svg width="210" height="150" viewBox="0 0 210 150">
+            <circle cx="105" cy="78" r="54" fill="none" stroke="#334155" stroke-width="2"/>
+            <line x1="51" y1="78" x2="159" y2="78" stroke="#0969da" stroke-width="2.2"/>
+            <line x1="51" y1="78" x2="82" y2="29" stroke="#1a7f37" stroke-width="2"/>
+            <line x1="159" y1="78" x2="82" y2="29" stroke="#1a7f37" stroke-width="2"/>
+            <circle cx="105" cy="78" r="3" fill="#0969da"/>
+            <text x="86" y="47" font-size="11" fill="#cf222e" font-weight="bold">90°</text>
+            <text x="41" y="82" font-size="11">A</text><text x="165" y="82" font-size="11">B</text>
+            <text x="79" y="21" font-size="11" fill="#1a7f37" font-weight="bold">P</text><text x="103" y="92" font-size="11">O</text>
+        </svg>`,
+        plain: "Setiap sudut keliling yang kakinya bertumpu pada ujung-ujung diameter lingkaran selalu membentuk sudut siku-siku tepat 90°.",
+        easy: "Cara Mudah Memahami: Diameter itu garis lurus yang sudut pusatnya 180°. Dari Teorema 2, sudut keliling = setengah dari sudut pusat, jadi ½ × 180° pasti 90°!",
+        formula: "Jika AB adalah diameter, maka ∠APB = 90°",
+        syarat: "Garis alas AB wajib melewati titik pusat O (merupakan diameter).",
+        soal: "AB diameter lingkaran dan ∠PAB = 34°. Berapakah besar ∠PBA?",
+        steps: [
+            "Karena AB diameter, langsung ketahui ∠APB = 90°.",
+            "Jumlah ketiga sudut segitiga APB adalah 180°.",
+            "Hitung: ∠PBA = 180° − 90° − 34° = 56°.",
+        ],
+    },
+    {
+        short: "4. Segi Empat Tali Busur",
+        title: "Teorema 4: Segi Empat Tali Busur (Cyclic Quadrilateral)",
+        simMod: "cyclic",
+        svg: `<svg width="210" height="150" viewBox="0 0 210 150">
+            <circle cx="105" cy="75" r="54" fill="none" stroke="#334155" stroke-width="2"/>
+            <polygon points="62,40 145,37 152,104 68,117" fill="rgba(9,105,218,0.08)" stroke="#334155" stroke-width="2"/>
+            <text x="50" y="37" font-size="11" fill="#0969da" font-weight="bold">A</text>
+            <text x="153" y="37" font-size="11" fill="#b56500" font-weight="bold">B</text>
+            <text x="160" y="110" font-size="11" fill="#1a7f37" font-weight="bold">C</text>
+            <text x="58" y="126" font-size="11" fill="#8250df" font-weight="bold">D</text>
+        </svg>`,
+        plain: "Jika keempat titik sudut segi empat menempel di keliling lingkaran, jumlah dua sudut yang saling berhadapan selalu 180° (dan sudut luarnya sama dengan sudut dalam di seberangnya).",
+        easy: "Cara Mudah Memahami: Sudut A dan C bersama-sama menghadap seluruh keliling lingkaran (360°). Karena sudut keliling itu setengahnya, jumlah keduanya pasti ½ × 360° = 180°!",
+        formula: "∠A + ∠C = 180°   dan   ∠B + ∠D = 180°   (∠Luar C = ∠A)",
+        syarat: "Keempat titik sudut A, B, C, dan D wajib terletak tepat di tepi lingkaran.",
+        soal: "Diketahui ∠A = 82° pada segi empat tali busur ABCD. Hitung ∠C!",
+        steps: [
+            "Pastikan keempat titik sudut menempel di tepi lingkaran.",
+            "Pasangkan sudut yang berseberangan: ∠A + ∠C = 180°.",
+            "Hitung: ∠C = 180° − 82° = 98°.",
+        ],
+    },
+    {
+        short: "5. Garis Singgung 90°",
+        title: "Teorema 5: Garis Singgung Tegak Lurus Jari-Jari (90°)",
+        simMod: "tangent",
+        svg: `<svg width="210" height="150" viewBox="0 0 210 150">
+            <circle cx="80" cy="75" r="46" fill="none" stroke="#334155" stroke-width="2"/>
+            <line x1="80" y1="75" x2="180" y2="75" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.5"/>
+            <line x1="80" y1="75" x2="101" y2="34" stroke="#0969da" stroke-width="2"/>
+            <line x1="101" y1="34" x2="180" y2="75" stroke="#1a7f37" stroke-width="2.2"/>
+            <circle cx="80" cy="75" r="3" fill="#334155"/><circle cx="180" cy="75" r="4" fill="#cf222e"/>
+            <text x="68" y="78" font-size="11">O</text><text x="98" y="25" font-size="11" fill="#0969da" font-weight="bold">T (90°)</text>
+            <text x="188" y="78" font-size="11" fill="#cf222e" font-weight="bold">P</text>
+        </svg>`,
+        plain: "Garis singgung dan jari-jari yang bertemu di titik singgung T selalu membentuk sudut siku-siku 90°, sehingga segitiga OTP selalu siku-siku.",
+        easy: "Cara Mudah Memahami: Jari-jari adalah jarak paling pendek dari pusat ke garis singgung. Dalam geometri, jarak terpendek dari titik ke garis pasti tegak lurus (90°).",
+        formula: "∠OTP = 90°   |   PT = √(OP² − r²)",
+        syarat: "Garis hanya menyentuh lingkaran di satu titik (tidak menembus ke dalam).",
+        soal: "Diketahui OP = 13 cm dan jari-jari r = 5 cm. Hitung panjang garis singgung PT!",
+        steps: [
+            "Sudut siku-siku di T, maka OP = 13 cm adalah sisi miring.",
+            "Gunakan Pythagoras: PT = √(OP² − r²).",
+            "Hitung: PT = √(13² − 5²) = √(169 − 25) = √144 = 12 cm.",
+        ],
+    },
+    {
+        short: "6. Dua Garis Singgung",
+        title: "Teorema 6: Dua Garis Singgung dari Titik Luar Sama Panjang",
+        simMod: "tangent",
+        svg: `<svg width="210" height="150" viewBox="0 0 210 150">
+            <circle cx="75" cy="75" r="46" fill="none" stroke="#334155" stroke-width="2"/>
+            <line x1="75" y1="75" x2="175" y2="75" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.5"/>
+            <line x1="75" y1="75" x2="96" y2="34" stroke="#0969da" stroke-width="2"/>
+            <line x1="96" y1="34" x2="175" y2="75" stroke="#1a7f37" stroke-width="2.2"/>
+            <line x1="75" y1="75" x2="96" y2="116" stroke="#0969da" stroke-width="2"/>
+            <line x1="96" y1="116" x2="175" y2="75" stroke="#1a7f37" stroke-width="2.2"/>
+            <circle cx="75" cy="75" r="3" fill="#334155"/><circle cx="175" cy="75" r="4" fill="#cf222e"/>
+            <text x="64" y="78" font-size="11">O</text><text x="94" y="26" font-size="11" fill="#0969da">T₁</text>
+            <text x="94" y="131" font-size="11" fill="#0969da">T₂</text><text x="184" y="78" font-size="11" fill="#cf222e" font-weight="bold">P</text>
+        </svg>`,
+        plain: "Jika dari satu titik luar P ditarik dua garis singgung ke lingkaran, panjang keduanya selalu sama (PT₁ = PT₂) dan membentuk layang-layang OT₁PT₂.",
+        easy: "Cara Mudah Memahami: Segitiga atas (OPT₁) dan bawah (OPT₂) itu kembar identik (sama-sama siku-siku, punya OP dan r yang sama), jadi sisi ketiganya PT₁ dan PT₂ pasti sama panjang!",
+        formula: "PT₁ = PT₂   dan   ∠T₁PT₂ + ∠T₁OT₂ = 180°",
+        syarat: "Kedua garis ditarik dari titik P yang sama dan menyinggung lingkaran di T₁ dan T₂.",
+        soal: "Jika ∠T₁PT₂ = 52°, berapakah besar sudut pusat ∠T₁OT₂?",
+        steps: [
+            "Ingat kedua sudut di T₁ dan T₂ masing-masing 90°.",
+            "Pada layang-layang OT₁PT₂, ∠P + ∠O = 180°.",
+            "Hitung: ∠T₁OT₂ = 180° − 52° = 128°.",
+        ],
+    },
+    {
+        short: "7. Alternate Segment",
+        title: "Teorema 7: Sudut Garis Singgung–Tali Busur (Alternate Segment)",
+        simMod: "alternate",
+        svg: `<svg width="210" height="150" viewBox="0 0 210 150">
+            <circle cx="105" cy="70" r="50" fill="none" stroke="#334155" stroke-width="2"/>
+            <line x1="30" y1="120" x2="180" y2="120" stroke="#cf222e" stroke-width="2"/>
+            <polygon points="105,120 150,50 68,36" fill="none" stroke="#0969da" stroke-width="1.8"/>
+            <circle cx="105" cy="120" r="3.5" fill="#cf222e"/>
+            <text x="105" y="135" font-size="11" fill="#cf222e" text-anchor="middle" font-weight="bold">T</text>
+            <text x="160" y="49" font-size="11" fill="#0969da" font-weight="bold">A</text>
+            <text x="60" y="32" font-size="11" fill="#b56500" font-weight="bold">B (α)</text>
+            <text x="172" y="135" font-size="11" fill="#cf222e">Y (α)</text>
+        </svg>`,
+        plain: "Sudut sempit antara garis singgung TY dan tali busur TA sama persis dengan sudut keliling yang menghadap tali busur TA di sisi seberangnya (∠TBA).",
+        easy: "Cara Mudah Memahami: Bayangkan tali busur lain berputar mendekati garis singgung TY sampai berimpit—sudut jepitnya mewarisi besar sudut keliling di sisi seberang!",
+        formula: "∠ATY = ∠TBA",
+        syarat: "Sudut keliling ∠TBA harus berada di sisi berlawanan terhadap tali busur TA.",
+        soal: "Garis XY menyinggung lingkaran di T. Jika ∠ATY = 64°, berapa besar ∠TBA?",
+        steps: [
+            "Lihat tali busur yang membentuk sudut singgung: yaitu TA.",
+            "Cari sudut keliling yang menghadap TA di seberang: yaitu ∠TBA.",
+            "Nilainya sama persis: ∠TBA = 64°.",
+        ],
+    },
+    {
+        short: "8. Apotema (⊥ Tali Busur)",
+        title: "Teorema 8: Garis Pusat Tegak Lurus Tali Busur Membagi Dua Sama Panjang",
         simMod: "chord",
         svg: `<svg width="210" height="150" viewBox="0 0 210 150">
             <circle cx="105" cy="72" r="54" fill="none" stroke="#334155" stroke-width="2"/>
@@ -1079,207 +1313,62 @@ const MATERI_LIST = [
         ],
     },
     {
-        short: "2. Sudut Pusat & Keliling",
-        title: "Teorema 2: Sudut Pusat = 2 × Sudut Keliling",
-        simMod: "central",
-        svg: `<svg width="210" height="150" viewBox="0 0 210 150">
-            <circle cx="105" cy="75" r="55" fill="none" stroke="#334155" stroke-width="2"/>
-            <line x1="105" y1="75" x2="62" y2="110" stroke="#0969da" stroke-width="2"/>
-            <line x1="105" y1="75" x2="148" y2="110" stroke="#0969da" stroke-width="2"/>
-            <line x1="115" y1="21" x2="62" y2="110" stroke="#1a7f37" stroke-width="1.8"/>
-            <line x1="115" y1="21" x2="148" y2="110" stroke="#1a7f37" stroke-width="1.8"/>
-            <circle cx="105" cy="75" r="3" fill="#0969da"/>
-            <text x="105" y="97" font-size="11" fill="#0969da" text-anchor="middle" font-weight="bold">2α</text>
-            <text x="114" y="42" font-size="11" fill="#1a7f37" text-anchor="middle" font-weight="bold">α</text>
-            <text x="52" y="120" font-size="11">A</text><text x="155" y="120" font-size="11">B</text>
-            <text x="116" y="14" font-size="11" fill="#1a7f37" font-weight="bold">P</text><text x="95" y="72" font-size="11">O</text>
-        </svg>`,
-        plain: "Sudut yang puncaknya di pusat lingkaran (O) besarnya selalu tepat 2 kali lipat sudut yang puncaknya di tepi lingkaran (P), asalkan menghadap busur yang sama.",
-        easy: "Cara Mudah Memahami: Titik di tengah (O) jaraknya lebih dekat ke busur dibanding titik di tepi (P), sehingga bukaannya selalu dua kali lebih lebar (2 : 1).",
-        formula: "∠AOB = 2 × ∠APB   atau   ∠APB = ½ × ∠AOB",
-        syarat: "Kaki kedua sudut harus bertumpu pada dua titik yang sama (A dan B) di busur yang sama.",
-        soal: "Diketahui sudut keliling ∠APB = 35°. Berapakah besar sudut pusat ∠AOB?",
-        steps: [
-            "Cek ujung kaki sudut: keduanya menempel di titik A dan B.",
-            "Karena ∠AOB di pusat O, besarnya 2 × sudut keliling ∠APB.",
-            "Hitung: ∠AOB = 2 × 35° = 70°.",
-        ],
-    },
-    {
-        short: "3. Teorema Thales (90°)",
-        title: "Teorema 3: Sudut Keliling Menghadap Diameter = 90° (Teorema Thales)",
-        simMod: "central",
-        svg: `<svg width="210" height="150" viewBox="0 0 210 150">
-            <circle cx="105" cy="78" r="54" fill="none" stroke="#334155" stroke-width="2"/>
-            <line x1="51" y1="78" x2="159" y2="78" stroke="#0969da" stroke-width="2.2"/>
-            <line x1="51" y1="78" x2="82" y2="29" stroke="#1a7f37" stroke-width="2"/>
-            <line x1="159" y1="78" x2="82" y2="29" stroke="#1a7f37" stroke-width="2"/>
-            <circle cx="105" cy="78" r="3" fill="#0969da"/>
-            <text x="86" y="47" font-size="11" fill="#cf222e" font-weight="bold">90°</text>
-            <text x="41" y="82" font-size="11">A</text><text x="165" y="82" font-size="11">B</text>
-            <text x="79" y="21" font-size="11" fill="#1a7f37" font-weight="bold">P</text><text x="103" y="92" font-size="11">O</text>
-        </svg>`,
-        plain: "Setiap sudut keliling yang kakinya bertumpu pada ujung-ujung diameter lingkaran selalu membentuk sudut siku-siku tepat 90°.",
-        easy: "Cara Mudah Memahami: Diameter itu garis lurus yang sudut pusatnya 180°. Dari Teorema 2, sudut keliling = setengah dari sudut pusat, jadi ½ × 180° pasti 90°!",
-        formula: "Jika AB adalah diameter, maka ∠APB = 90°",
-        syarat: "Garis alas AB wajib melewati titik pusat O (merupakan diameter).",
-        soal: "AB diameter lingkaran dan ∠PAB = 34°. Berapakah besar ∠PBA?",
-        steps: [
-            "Karena AB diameter, langsung ketahui ∠APB = 90°.",
-            "Jumlah ketiga sudut segitiga APB adalah 180°.",
-            "Hitung: ∠PBA = 180° − 90° − 34° = 56°.",
-        ],
-    },
-    {
-        short: "4. Busur Sama",
-        title: "Teorema 4: Sudut Keliling Menghadap Busur Sama Bernilai Sama",
-        simMod: "central",
+        short: "9. Tali Busur Sama Panjang",
+        title: "Teorema 9: Teorema Tali Busur Sama Panjang (Equal Chords)",
+        simMod: "chord",
         svg: `<svg width="210" height="150" viewBox="0 0 210 150">
             <circle cx="105" cy="75" r="54" fill="none" stroke="#334155" stroke-width="2"/>
-            <line x1="65" y1="112" x2="82" y2="26" stroke="#1a7f37" stroke-width="1.8"/>
-            <line x1="145" y1="112" x2="82" y2="26" stroke="#1a7f37" stroke-width="1.8"/>
-            <line x1="65" y1="112" x2="132" y2="28" stroke="#8250df" stroke-width="1.8" stroke-dasharray="4 3"/>
-            <line x1="145" y1="112" x2="132" y2="28" stroke="#8250df" stroke-width="1.8" stroke-dasharray="4 3"/>
-            <text x="80" y="19" font-size="11" fill="#1a7f37" font-weight="bold">P (α)</text>
-            <text x="134" y="21" font-size="11" fill="#8250df" font-weight="bold">Q (α)</text>
-            <text x="54" y="122" font-size="11">A</text><text x="152" y="122" font-size="11">B</text>
+            <line x1="65" y1="111" x2="145" y2="111" stroke="#1a7f37" stroke-width="2.4"/>
+            <line x1="65" y1="39" x2="145" y2="39" stroke="#8250df" stroke-width="2.4"/>
+            <line x1="105" y1="75" x2="105" y2="111" stroke="#cf222e" stroke-width="2"/>
+            <line x1="105" y1="75" x2="105" y2="39" stroke="#b56500" stroke-width="2"/>
+            <circle cx="105" cy="75" r="3" fill="#334155"/>
+            <text x="95" y="78" font-size="11">O</text>
+            <text x="112" y="96" font-size="10" fill="#cf222e" font-weight="bold">OM</text>
+            <text x="112" y="58" font-size="10" fill="#b56500" font-weight="bold">ON</text>
+            <text x="53" y="118" font-size="11" fill="#1a7f37">A</text><text x="150" y="118" font-size="11" fill="#1a7f37">B</text>
+            <text x="53" y="38" font-size="11" fill="#8250df">C</text><text x="150" y="38" font-size="11" fill="#8250df">D</text>
         </svg>`,
-        plain: "Berapa pun banyaknya sudut keliling di sisi lengkungan yang sama, jika kakinya bertumpu di titik A dan B yang sama, besar sudutnya semuanya sama.",
-        easy: "Cara Mudah Memahami: Bayangkan layar bioskop AB. Mau duduk di kursi P atau kursi Q di barisan lengkung yang sama, sudut pandang ke layar AB tetap sama lebar!",
-        formula: "∠APB = ∠AQB",
-        syarat: "Titik P dan Q harus berada di busur yang sama (tidak menyeberang garis AB).",
-        soal: "Jika ∠APB = 42°, berapakah besar ∠AQB + ∠AOB?",
+        plain: "Dua tali busur yang panjangnya sama (AB = CD) pasti berjarak sama dari pusat (OM = ON) dan membentuk sudut pusat yang sama besar (∠AOB = ∠COD). Sebaliknya juga berlaku!",
+        easy: "Cara Mudah Memahami: Semakin panjang tali busur, semakin mendekati titik tengah. Jadi dua tali busur dengan panjang sama pasti punya jarak ke pusat yang persis sama!",
+        formula: "Jika AB = CD, maka OM = ON  dan  ∠AOB = ∠COD",
+        syarat: "Berlaku pada lingkaran yang sama (atau dua lingkaran dengan jari-jari sama).",
+        soal: "Tali busur AB = CD = 12 cm. Jika jarak pusat ke AB adalah OM = 8 cm, berapa jarak pusat ke CD (ON)?",
         steps: [
-            "Karena P dan Q di busur sama, ∠AQB = ∠APB = 42°.",
-            "Sudut pusatnya ∠AOB = 2 × 42° = 84°.",
-            "Jumlahkan: 42° + 84° = 126°.",
+            "Cek panjang kedua tali busur: AB dan CD sama panjang (12 cm).",
+            "Menurut Teorema Tali Busur Sama Panjang, jarak ke pusat pasti sama.",
+            "Jadi langsung diperoleh ON = OM = 8 cm.",
         ],
     },
     {
-        short: "5. Segi Empat Tali Busur",
-        title: "Teorema 5: Sudut Berhadapan Segi Empat Tali Busur = 180°",
-        simMod: "cyclic",
+        short: "10. Sekan & Tangen Luar",
+        title: "Teorema 10: Sekan–Tangen & Dua Sekan dari Titik Luar",
+        simMod: "power",
         svg: `<svg width="210" height="150" viewBox="0 0 210 150">
-            <circle cx="105" cy="75" r="54" fill="none" stroke="#334155" stroke-width="2"/>
-            <polygon points="62,40 145,37 152,104 68,117" fill="rgba(9,105,218,0.08)" stroke="#334155" stroke-width="2"/>
-            <text x="50" y="37" font-size="11" fill="#0969da" font-weight="bold">A</text>
-            <text x="153" y="37" font-size="11" fill="#b56500" font-weight="bold">B</text>
-            <text x="160" y="110" font-size="11" fill="#1a7f37" font-weight="bold">C</text>
-            <text x="58" y="126" font-size="11" fill="#8250df" font-weight="bold">D</text>
+            <circle cx="72" cy="78" r="46" fill="none" stroke="#334155" stroke-width="2"/>
+            <line x1="185" y1="78" x2="72" y2="32" stroke="#cf222e" stroke-width="2"/>
+            <line x1="185" y1="78" x2="32" y2="96" stroke="#0969da" stroke-width="2"/>
+            <line x1="185" y1="78" x2="48" y2="116" stroke="#1a7f37" stroke-width="2"/>
+            <circle cx="185" cy="78" r="3.5" fill="#cf222e"/>
+            <text x="192" y="81" font-size="11" fill="#cf222e" font-weight="bold">P</text>
+            <text x="68" y="25" font-size="11" fill="#cf222e">T</text>
+            <text x="116" y="78" font-size="11" fill="#0969da">A</text><text x="22" y="99" font-size="11" fill="#0969da">B</text>
+            <text x="108" y="106" font-size="11" fill="#1a7f37">C</text><text x="38" y="122" font-size="11" fill="#1a7f37">D</text>
         </svg>`,
-        plain: "Jika keempat titik sudut segi empat menempel di keliling lingkaran, jumlah dua sudut yang saling berhadapan selalu 180°.",
-        easy: "Cara Mudah Memahami: Sudut A dan C bersama-sama menghadap seluruh keliling lingkaran (360°). Karena sudut keliling itu setengahnya, jumlah keduanya pasti ½ × 360° = 180°!",
-        formula: "∠A + ∠C = 180°   dan   ∠B + ∠D = 180°",
-        syarat: "Keempat titik sudut A, B, C, dan D wajib terletak tepat di tepi lingkaran.",
-        soal: "Diketahui ∠A = 82° pada segi empat tali busur ABCD. Hitung ∠C!",
+        plain: "Dari titik luar P ditarik garis singgung PT dan/atau garis potong (sekan) PAB, PCD. Hasil kali jarak dari P ke tepi dekat dan tepi jauh selalu sama.",
+        easy: "Cara Mudah Memahami: Aturan emasnya: SELALU ukur dari P! (Jarak P→dekat) × (Jarak P→jauh). Jangan pernah mengalikan PA × AB; harus PA × PB dengan PB = PA + AB!",
+        formula: "Tangen–Sekan: PT² = PA × PB   |   Dua Sekan: PA × PB = PC × PD",
+        syarat: "PB = PA + AB (jarak total dari P hingga titik potong terjauh B).",
+        soal: "Dari titik luar P ditarik tangen PT dan sekan PAB dengan PA = 4 cm dan AB = 5 cm. Cari PT!",
         steps: [
-            "Pastikan keempat titik sudut menempel di tepi lingkaran.",
-            "Pasangkan sudut yang berseberangan: ∠A + ∠C = 180°.",
-            "Hitung: ∠C = 180° − 82° = 98°.",
+            "Hitung jarak total dari P ke B: PB = PA + AB = 4 + 5 = 9 cm.",
+            "Gunakan rumus tangen-sekan: PT² = PA × PB = 4 × 9 = 36.",
+            "Akar kuadratkan: PT = √36 = 6 cm.",
         ],
     },
     {
-        short: "6. Sudut Luar Tali Busur",
-        title: "Teorema 6: Sudut Luar Segi Empat Tali Busur",
-        simMod: "cyclic",
-        svg: `<svg width="210" height="150" viewBox="0 0 210 150">
-            <circle cx="95" cy="75" r="52" fill="none" stroke="#334155" stroke-width="2"/>
-            <polygon points="56,42 135,40 140,104 64,115" fill="rgba(9,105,218,0.08)" stroke="#334155" stroke-width="2"/>
-            <line x1="64" y1="115" x2="188" y2="97" stroke="#cf222e" stroke-width="2"/>
-            <text x="45" y="38" font-size="11" fill="#0969da" font-weight="bold">A (α)</text>
-            <text x="142" y="38" font-size="11">B</text>
-            <text x="134" y="122" font-size="11" fill="#cf222e" font-weight="bold">C (luar α)</text>
-            <text x="53" y="122" font-size="11">D</text>
-        </svg>`,
-        plain: "Jika salah satu sisi segi empat tali busur diperpanjang keluar, sudut luar yang terbentuk sama besar dengan sudut dalam yang berada di seberangnya.",
-        easy: "Cara Mudah Memahami: Garis lurus di C jumlahnya 180° (C_dalam + C_luar = 180°). Padahal dari Teorema 5, C_dalam + A = 180° juga! Jadi C_luar pasti kembar dengan A.",
-        formula: "∠Luar C = ∠Dalam A",
-        syarat: "Sisi diperpanjang lurus melewati salah satu titik sudut segi empat tali busur.",
-        soal: "Pada segi empat tali busur ABCD, sisi DC diperpanjang ke E sehingga ∠BCE = 76°. Berapa ∠BAD?",
-        steps: [
-            "Kenali ∠BCE sebagai sudut luar di titik C.",
-            "Sudut dalam di seberang C adalah ∠BAD (sudut A).",
-            "Langsung simpulkan: ∠BAD = ∠BCE = 76°.",
-        ],
-    },
-    {
-        short: "7. Garis Singgung 90°",
-        title: "Teorema 7: Garis Singgung Tegak Lurus Jari-Jari (90°)",
-        simMod: "tangent",
-        svg: `<svg width="210" height="150" viewBox="0 0 210 150">
-            <circle cx="80" cy="75" r="46" fill="none" stroke="#334155" stroke-width="2"/>
-            <line x1="80" y1="75" x2="180" y2="75" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.5"/>
-            <line x1="80" y1="75" x2="101" y2="34" stroke="#0969da" stroke-width="2"/>
-            <line x1="101" y1="34" x2="180" y2="75" stroke="#1a7f37" stroke-width="2.2"/>
-            <circle cx="80" cy="75" r="3" fill="#334155"/><circle cx="180" cy="75" r="4" fill="#cf222e"/>
-            <text x="68" y="78" font-size="11">O</text><text x="98" y="25" font-size="11" fill="#0969da" font-weight="bold">T (90°)</text>
-            <text x="188" y="78" font-size="11" fill="#cf222e" font-weight="bold">P</text>
-        </svg>`,
-        plain: "Garis singgung dan jari-jari yang bertemu di titik singgung T selalu membentuk sudut siku-siku 90°, sehingga segitiga OTP selalu siku-siku.",
-        easy: "Cara Mudah Memahami: Jari-jari adalah jarak paling pendek dari pusat ke garis singgung. Dalam geometri, jarak terpendek dari titik ke garis pasti tegak lurus (90°).",
-        formula: "∠OTP = 90°   |   PT = √(OP² − r²)",
-        syarat: "Garis hanya menyentuh lingkaran di satu titik (tidak menembus ke dalam).",
-        soal: "Diketahui OP = 13 cm dan jari-jari r = 5 cm. Hitung panjang garis singgung PT!",
-        steps: [
-            "Sudut siku-siku di T, maka OP = 13 cm adalah sisi miring.",
-            "Gunakan Pythagoras: PT = √(OP² − r²).",
-            "Hitung: PT = √(13² − 5²) = √(169 − 25) = √144 = 12 cm.",
-        ],
-    },
-    {
-        short: "8. Dua Garis Singgung",
-        title: "Teorema 8: Dua Garis Singgung dari Titik Luar Sama Panjang",
-        simMod: "tangent",
-        svg: `<svg width="210" height="150" viewBox="0 0 210 150">
-            <circle cx="75" cy="75" r="46" fill="none" stroke="#334155" stroke-width="2"/>
-            <line x1="75" y1="75" x2="175" y2="75" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.5"/>
-            <line x1="75" y1="75" x2="96" y2="34" stroke="#0969da" stroke-width="2"/>
-            <line x1="96" y1="34" x2="175" y2="75" stroke="#1a7f37" stroke-width="2.2"/>
-            <line x1="75" y1="75" x2="96" y2="116" stroke="#0969da" stroke-width="2"/>
-            <line x1="96" y1="116" x2="175" y2="75" stroke="#1a7f37" stroke-width="2.2"/>
-            <circle cx="75" cy="75" r="3" fill="#334155"/><circle cx="175" cy="75" r="4" fill="#cf222e"/>
-            <text x="64" y="78" font-size="11">O</text><text x="94" y="26" font-size="11" fill="#0969da">T₁</text>
-            <text x="94" y="131" font-size="11" fill="#0969da">T₂</text><text x="184" y="78" font-size="11" fill="#cf222e" font-weight="bold">P</text>
-        </svg>`,
-        plain: "Jika dari satu titik luar P ditarik dua garis singgung ke lingkaran, panjang keduanya selalu sama (PT₁ = PT₂) dan membentuk layang-layang OT₁PT₂.",
-        easy: "Cara Mudah Memahami: Segitiga atas (OPT₁) dan bawah (OPT₂) itu kembar identik (sama-sama siku-siku, punya OP dan r yang sama), jadi sisi ketiganya PT₁ dan PT₂ pasti sama panjang!",
-        formula: "PT₁ = PT₂   dan   ∠T₁PT₂ + ∠T₁OT₂ = 180°",
-        syarat: "Kedua garis ditarik dari titik P yang sama dan menyinggung lingkaran di T₁ dan T₂.",
-        soal: "Jika ∠T₁PT₂ = 52°, berapakah besar sudut pusat ∠T₁OT₂?",
-        steps: [
-            "Ingat kedua sudut di T₁ dan T₂ masing-masing 90°.",
-            "Pada layang-layang OT₁PT₂, ∠P + ∠O = 180°.",
-            "Hitung: ∠T₁OT₂ = 180° − 52° = 128°.",
-        ],
-    },
-    {
-        short: "9. Sudut Singgung–Busur",
-        title: "Teorema 9: Sudut Garis Singgung–Tali Busur (Alternate Segment)",
-        simMod: "alternate",
-        svg: `<svg width="210" height="150" viewBox="0 0 210 150">
-            <circle cx="105" cy="70" r="50" fill="none" stroke="#334155" stroke-width="2"/>
-            <line x1="30" y1="120" x2="180" y2="120" stroke="#cf222e" stroke-width="2"/>
-            <polygon points="105,120 150,50 68,36" fill="none" stroke="#0969da" stroke-width="1.8"/>
-            <circle cx="105" cy="120" r="3.5" fill="#cf222e"/>
-            <text x="105" y="135" font-size="11" fill="#cf222e" text-anchor="middle" font-weight="bold">T</text>
-            <text x="160" y="49" font-size="11" fill="#0969da" font-weight="bold">A</text>
-            <text x="60" y="32" font-size="11" fill="#b56500" font-weight="bold">B (α)</text>
-            <text x="172" y="135" font-size="11" fill="#cf222e">Y (α)</text>
-        </svg>`,
-        plain: "Sudut sempit antara garis singgung TY dan tali busur TA sama persis dengan sudut keliling yang menghadap tali busur TA di sisi seberangnya (∠TBA).",
-        easy: "Cara Mudah Memahami: Bayangkan tali busur lain berputar mendekati garis singgung TY sampai berimpit—sudut jepitnya mewarisi besar sudut keliling di sisi seberang!",
-        formula: "∠ATY = ∠TBA",
-        syarat: "Sudut keliling ∠TBA harus berada di sisi berlawanan terhadap tali busur TA.",
-        soal: "Garis XY menyinggung lingkaran di T. Jika ∠ATY = 64°, berapa besar ∠TBA?",
-        steps: [
-            "Lihat tali busur yang membentuk sudut singgung: yaitu TA.",
-            "Cari sudut keliling yang menghadap TA di seberang: yaitu ∠TBA.",
-            "Nilainya sama persis: ∠TBA = 64°.",
-        ],
-    },
-    {
-        short: "10. Dua Tali Busur Dalam",
-        title: "Teorema 10: Perpotongan Dua Tali Busur di Dalam Lingkaran",
+        short: "11. Dua Tali Busur Dalam",
+        title: "Teorema 11: Perpotongan Dua Tali Busur di Dalam Lingkaran",
         simMod: "power",
         svg: `<svg width="210" height="150" viewBox="0 0 210 150">
             <circle cx="105" cy="75" r="52" fill="none" stroke="#334155" stroke-width="2"/>
@@ -1299,32 +1388,6 @@ const MATERI_LIST = [
             "Pasang rumus: PA × PB = PC × PD.",
             "Masukkan angka: 6 × 4 = 3 × PD → 24 = 3 × PD.",
             "Selesaikan: PD = 24 / 3 = 8 cm.",
-        ],
-    },
-    {
-        short: "11. Dua Sekan & Tangen Luar",
-        title: "Teorema 11: Dua Sekan & Tangen–Sekan dari Titik Luar",
-        simMod: "power",
-        svg: `<svg width="210" height="150" viewBox="0 0 210 150">
-            <circle cx="72" cy="78" r="46" fill="none" stroke="#334155" stroke-width="2"/>
-            <line x1="185" y1="78" x2="72" y2="32" stroke="#cf222e" stroke-width="2"/>
-            <line x1="185" y1="78" x2="32" y2="96" stroke="#0969da" stroke-width="2"/>
-            <line x1="185" y1="78" x2="48" y2="116" stroke="#1a7f37" stroke-width="2"/>
-            <circle cx="185" cy="78" r="3.5" fill="#cf222e"/>
-            <text x="192" y="81" font-size="11" fill="#cf222e" font-weight="bold">P</text>
-            <text x="68" y="25" font-size="11" fill="#cf222e">T</text>
-            <text x="116" y="78" font-size="11" fill="#0969da">A</text><text x="22" y="99" font-size="11" fill="#0969da">B</text>
-            <text x="108" y="106" font-size="11" fill="#1a7f37">C</text><text x="38" y="122" font-size="11" fill="#1a7f37">D</text>
-        </svg>`,
-        plain: "Dari titik luar P ditarik dua garis potong (sekan) PAB dan PCD, atau satu garis singgung PT dan sekan PAB. Hasil kali jarak dari P ke titik dekat dan titik jauh tetap sama.",
-        easy: "Cara Mudah Memahami: Aturan emasnya: SELALU ukur dari P! (Jarak P→dekat) × (Jarak P→jauh). Jangan pernah mengalikan PA × AB; harus PA × PB dengan PB = PA + AB!",
-        formula: "Dua Sekan: PA × PB = PC × PD   |   Tangen–Sekan: PT² = PA × PB",
-        syarat: "PB = PA + AB (jarak total dari P hingga titik potong terjauh B).",
-        soal: "Dari titik luar P ditarik tangen PT dan sekan PAB dengan PA = 4 cm dan AB = 5 cm. Cari PT!",
-        steps: [
-            "Hitung jarak total dari P ke B: PB = PA + AB = 4 + 5 = 9 cm.",
-            "Gunakan rumus tangen-sekan: PT² = PA × PB = 4 × 9 = 36.",
-            "Akar kuadratkan: PT = √36 = 6 cm.",
         ],
     },
 ];
@@ -1610,6 +1673,28 @@ const QUIZ_BANK = [
             <text x="218" y="103" font-size="12" fill="#cf222e" font-weight="bold">P</text>
             <text x="128" y="80" font-size="11" fill="#0969da">A (4)</text><text x="22" y="74" font-size="11" fill="#0969da">B</text>
             <text x="118" y="132" font-size="11" fill="#1a7f37">C (6)</text><text x="36" y="148" font-size="11" fill="#1a7f37">D</text>
+        </svg>`,
+    },
+    {
+        id: 13,
+        topic: "central",
+        topicLabel: "Tali Busur Sama Panjang",
+        level: "Dasar",
+        text: "Dua tali busur AB dan CD pada lingkaran berpusat O memiliki panjang sama yaitu 12 cm. Jika jarak pusat ke tali busur AB adalah OM = 8 cm, berapakah jarak pusat ke tali busur CD (ON)?",
+        options: ["4 cm", "6 cm", "8 cm", "12 cm"],
+        answer: 2,
+        explain: "Menurut Teorema Tali Busur Sama Panjang (Equal Chords Theorem), dua tali busur yang panjangnya sama selalu berjarak sama dari pusat lingkaran, sehingga ON = OM = 8 cm.",
+        svg: `<svg width="240" height="200" viewBox="0 0 240 200">
+            <circle cx="120" cy="100" r="65" fill="none" stroke="#334155" stroke-width="2"/>
+            <line x1="70" y1="142" x2="170" y2="142" stroke="#1a7f37" stroke-width="2.4"/>
+            <line x1="70" y1="58" x2="170" y2="58" stroke="#8250df" stroke-width="2.4"/>
+            <line x1="120" y1="100" x2="120" y2="142" stroke="#cf222e" stroke-width="2"/>
+            <line x1="120" y1="100" x2="120" y2="58" stroke="#b56500" stroke-width="2"/>
+            <text x="126" y="124" font-size="11" fill="#cf222e" font-weight="bold">8 cm</text>
+            <text x="126" y="80" font-size="11" fill="#b56500" font-weight="bold">ON=?</text>
+            <text x="108" y="103" font-size="11">O</text>
+            <text x="58" y="148" font-size="11" fill="#1a7f37">A</text><text x="176" y="148" font-size="11" fill="#1a7f37">B</text>
+            <text x="58" y="58" font-size="11" fill="#8250df">C</text><text x="176" y="58" font-size="11" fill="#8250df">D</text>
         </svg>`,
     },
 ];
