@@ -738,5 +738,65 @@ canvas#geo-canvas:active {
 }
 
 .hidden {
-    display: none;
+    display: none !important;
+}
+
+/* Tab 4: Soal Ujian & Pembahasan */
+.exam-question {
+    font-size: 14.5px;
+    margin: 0 0 10px 0;
+}
+
+.exam-sub {
+    margin: 0 0 12px 0;
+    padding-left: 20px;
+    font-size: 14px;
+    color: var(--text);
+}
+
+.exam-sub li {
+    margin-bottom: 3px;
+}
+
+.solution-wrap {
+    margin-top: 12px;
+    border-top: 1px solid #eaeef2;
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sol-part {
+    background-color: #fafbfc;
+    border: 1px solid #eaeef2;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+}
+
+.sol-part-title {
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+}
+
+.sol-steps {
+    margin: 4px 0 0 0;
+    padding-left: 18px;
+}
+
+.sol-steps li {
+    margin-bottom: 3px;
+}
+
+.final-ans {
+    margin-top: 6px;
+    padding: 6px 10px;
+    background-color: var(--green-soft);
+    border-left: 4px solid var(--green);
+    border-radius: 4px;
+    font-weight: 600;
+    color: #0f5132;
+    font-size: 13.5px;
 }

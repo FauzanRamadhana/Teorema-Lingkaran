@@ -1845,8 +1845,411 @@ document.getElementById("quiz-reset-btn").addEventListener("click", () => {
     renderQuiz();
 });
 
+// ==================== TAB 4: SOAL UJIAN & PEMBAHASAN (ASAS PAKET B) ====================
+const EXAM_SOLUTIONS = [
+    {
+        num: 1,
+        theorem: "Teorema 3: Sudut dalam Setengah Lingkaran (90°)",
+        simMod: "central",
+        question: "AB merupakan diameter sebuah lingkaran. Titik C terletak pada keliling lingkaran. Jika panjang AC = 9 cm dan BC = 12 cm, tentukan:",
+        subs: ["a. Besar sudut ACB.", "b. Panjang diameter AB.", "c. Luas segitiga ABC."],
+        svg: `<svg width="220" height="165" viewBox="0 0 220 165">
+            <circle cx="110" cy="85" r="60" fill="none" stroke="#334155" stroke-width="2"/>
+            <line x1="50" y1="85" x2="170" y2="85" stroke="#0969da" stroke-width="2.2"/>
+            <line x1="50" y1="85" x2="88" y2="29" stroke="#1a7f37" stroke-width="2"/>
+            <line x1="170" y1="85" x2="88" y2="29" stroke="#1a7f37" stroke-width="2"/>
+            <circle cx="110" cy="85" r="3" fill="#0969da"/>
+            <text x="38" y="88" font-size="11">A</text><text x="176" y="88" font-size="11">B</text>
+            <text x="86" y="20" font-size="11" fill="#1a7f37" font-weight="bold">C (90°)</text>
+            <text x="54" y="54" font-size="10" fill="#1a7f37" font-weight="bold">9 cm</text>
+            <text x="134" y="54" font-size="10" fill="#1a7f37" font-weight="bold">12 cm</text>
+        </svg>`,
+        parts: [
+            {
+                title: "a. Besar sudut ACB",
+                steps: [
+                    "Karena AB adalah diameter lingkaran dan C berada di tepi keliling, maka ∠ACB menghadap diameter.",
+                    "Sesuai Teorema 3 (Thales), sudut keliling yang menghadap diameter selalu siku-siku.",
+                ],
+                answer: "∠ACB = 90°",
+            },
+            {
+                title: "b. Panjang diameter AB",
+                steps: [
+                    "Karena ∠ACB = 90°, segitiga ABC siku-siku di C dengan sisi miring AB.",
+                    "Gunakan Pythagoras: AB = √(AC² + BC²) = √(9² + 12²) = √(81 + 144) = √225.",
+                ],
+                answer: "Diameter AB = 15 cm",
+            },
+            {
+                title: "c. Luas segitiga ABC",
+                steps: [
+                    "Pada segitiga siku-siku di C, sisi penyikunya adalah AC (alas) dan BC (tinggi).",
+                    "Luas = ½ × alas × tinggi = ½ × 9 × 12 = 54.",
+                ],
+                answer: "Luas ΔABC = 54 cm²",
+            },
+        ],
+    },
+    {
+        num: 2,
+        theorem: "Teorema 2: Sudut Pusat = 2 × Sudut Keliling",
+        simMod: "central",
+        question: "Pada sebuah lingkaran berpusat O, diketahui ∠AOB = (5x + 20)° dan ∠ACB = (2x + 10)°. Kedua sudut tersebut menghadap busur AB yang sama. Tentukan:",
+        subs: ["a. Nilai x.", "b. Besar sudut AOB dan sudut ACB."],
+        svg: `<svg width="220" height="165" viewBox="0 0 220 165">
+            <circle cx="110" cy="85" r="60" fill="none" stroke="#334155" stroke-width="2"/>
+            <line x1="110" y1="85" x2="65" y2="125" stroke="#0969da" stroke-width="2"/>
+            <line x1="110" y1="85" x2="155" y2="125" stroke="#0969da" stroke-width="2"/>
+            <line x1="120" y1="26" x2="65" y2="125" stroke="#1a7f37" stroke-width="1.8"/>
+            <line x1="120" y1="26" x2="155" y2="125" stroke="#1a7f37" stroke-width="1.8"/>
+            <circle cx="110" cy="85" r="3" fill="#0969da"/>
+            <text x="98" y="80" font-size="11">O</text><text x="122" y="18" font-size="11" fill="#1a7f37" font-weight="bold">C</text>
+            <text x="53" y="134" font-size="11">A</text><text x="162" y="134" font-size="11">B</text>
+        </svg>`,
+        parts: [
+            {
+                title: "a. Nilai x",
+                steps: [
+                    "∠AOB adalah sudut pusat dan ∠ACB adalah sudut keliling yang menghadap busur AB sama.",
+                    "Gunakan Teorema 2: ∠AOB = 2 × ∠ACB → 5x + 20 = 2(2x + 10).",
+                    "Jabarkan: 5x + 20 = 4x + 20 → 5x − 4x = 20 − 20 → x = 0.",
+                    "(Jangan bingung jika x = 0; nilai ini sah selama hasil besar sudutnya positif.)",
+                ],
+                answer: "x = 0",
+            },
+            {
+                title: "b. Besar sudut AOB dan sudut ACB",
+                steps: [
+                    "Substitusi x = 0 ke ∠AOB = 5(0) + 20 = 20°.",
+                    "Substitusi x = 0 ke ∠ACB = 2(0) + 10 = 10° (cek: 20° benar 2 × 10°).",
+                ],
+                answer: "∠AOB = 20° dan ∠ACB = 10°",
+            },
+        ],
+    },
+    {
+        num: 3,
+        theorem: "Teorema 4: Segi Empat Tali Busur (180°)",
+        simMod: "cyclic",
+        question: "ABCD merupakan segiempat tali busur. Diketahui: ∠A = (3x + 10)°, ∠C = (5x − 6)°. Tentukan:",
+        subs: ["a. Nilai x.", "b. Besar sudut A.", "c. Besar sudut C."],
+        svg: `<svg width="220" height="165" viewBox="0 0 220 165">
+            <circle cx="110" cy="82" r="60" fill="none" stroke="#334155" stroke-width="2"/>
+            <polygon points="64,45 155,40 164,116 70,130" fill="rgba(9,105,218,0.08)" stroke="#334155" stroke-width="2"/>
+            <text x="48" y="39" font-size="11" fill="#0969da" font-weight="bold">A</text>
+            <text x="162" y="38" font-size="11">B</text>
+            <text x="170" y="122" font-size="11" fill="#1a7f37" font-weight="bold">C</text>
+            <text x="58" y="138" font-size="11">D</text>
+        </svg>`,
+        parts: [
+            {
+                title: "a. Nilai x",
+                steps: [
+                    "Pada segiempat tali busur ABCD, sudut A dan sudut C saling berhadapan.",
+                    "Sesuai Teorema 4: ∠A + ∠C = 180° → (3x + 10) + (5x − 6) = 180.",
+                    "Sederhanakan: 8x + 4 = 180 → 8x = 176 → x = 176 / 8 = 22.",
+                ],
+                answer: "x = 22",
+            },
+            {
+                title: "b. Besar sudut A",
+                steps: ["Substitusi x = 22 ke ∠A = 3(22) + 10 = 66 + 10 = 76°."],
+                answer: "∠A = 76°",
+            },
+            {
+                title: "c. Besar sudut C",
+                steps: ["Substitusi x = 22 ke ∠C = 5(22) − 6 = 110 − 6 = 104° (cek: 76° + 104° = 180°)."],
+                answer: "∠C = 104°",
+            },
+        ],
+    },
+    {
+        num: 4,
+        theorem: "Teorema 5: Garis Singgung ⊥ Jari-Jari",
+        simMod: "tangent",
+        question: "Dari titik P di luar lingkaran berpusat O ditarik garis singgung PA. Diketahui OP = 13 cm dan jari-jari OA = 5 cm. Tentukan:",
+        subs: [
+            "a. Panjang garis singgung PA.",
+            "b. Jika M adalah titik tengah OP, tentukan panjang OM.",
+            "c. Jika garis OM memotong lingkaran di titik Q, tentukan panjang AQ.",
+        ],
+        svg: `<svg width="220" height="165" viewBox="0 0 220 165">
+            <circle cx="68" cy="90" r="46" fill="none" stroke="#334155" stroke-width="2"/>
+            <line x1="68" y1="90" x2="195" y2="90" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.6"/>
+            <line x1="68" y1="90" x2="86" y2="48" stroke="#0969da" stroke-width="2"/>
+            <line x1="86" y1="48" x2="195" y2="90" stroke="#1a7f37" stroke-width="2"/>
+            <line x1="86" y1="48" x2="114" y2="90" stroke="#cf222e" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <circle cx="114" cy="90" r="3" fill="#cf222e"/>
+            <circle cx="131" cy="90" r="3" fill="#b56500"/>
+            <text x="56" y="94" font-size="11">O</text><text x="84" y="38" font-size="11" fill="#0969da" font-weight="bold">A</text>
+            <text x="201" y="94" font-size="11">P</text><text x="112" y="104" font-size="10" fill="#cf222e" font-weight="bold">Q</text>
+            <text x="131" y="104" font-size="10" fill="#b56500" font-weight="bold">M</text>
+        </svg>`,
+        parts: [
+            {
+                title: "a. Panjang garis singgung PA",
+                steps: [
+                    "Karena PA garis singgung dan OA jari-jari, ∠OAP = 90° (Teorema 5).",
+                    "Dengan Pythagoras pada ΔOAP: PA = √(OP² − OA²) = √(13² − 5²) = √(169 − 25) = √144.",
+                ],
+                answer: "PA = 12 cm",
+            },
+            {
+                title: "b. Panjang OM (M titik tengah OP)",
+                steps: ["Karena M tepat di tengah OP, maka OM = ½ × OP = ½ × 13."],
+                answer: "OM = 6,5 cm",
+            },
+            {
+                title: "c. Panjang AQ (Q titik potong OM dengan lingkaran)",
+                steps: [
+                    "Titik Q berada di ruas garis OP sehingga OQ = jari-jari = 5 cm.",
+                    "Perhatikan pada ΔOAP: cos(∠AOP) = OA / OP = 5 / 13.",
+                    "Pada ΔOAQ (OA = 5 cm, OQ = 5 cm), gunakan Aturan Cosinus:",
+                    "AQ² = OA² + OQ² − 2·OA·OQ·cos(∠AOP) = 5² + 5² − 2(5)(5)(5/13) = 50 − 250/13 = 400/13.",
+                    "Maka AQ = √(400/13) = 20 / √13 = (20√13) / 13 cm (≈ 5,55 cm).",
+                    "(Cara alternatif tanpa trigonometri: buat garis tinggi AH ⊥ OP; dari luas ΔOAP didapat ½·13·AH = ½·5·12 → AH = 60/13, OH = √(5² − (60/13)²) = 25/13, HQ = 5 − 25/13 = 40/13, lalu Pythagoras AQ = √((40/13)² + (60/13)²) = 20√13 / 13 cm.)",
+                ],
+                answer: "AQ = 20√13 / 13 cm (≈ 5,55 cm)",
+            },
+        ],
+    },
+    {
+        num: 5,
+        theorem: "Teorema 7: Alternate Segment Theorem",
+        simMod: "alternate",
+        question: "Pada sebuah lingkaran, garis singgung di titik A membentuk sudut dengan tali busur AB sebesar (3x + 10)°. Sudut keliling ACB yang menghadap tali busur AB adalah (5x − 30)°. Tentukan:",
+        subs: ["a. Nilai x.", "b. Besar sudut antara garis singgung dan tali busur AB.", "c. Besar sudut ACB."],
+        svg: `<svg width="220" height="165" viewBox="0 0 220 165">
+            <circle cx="110" cy="75" r="52" fill="none" stroke="#334155" stroke-width="2"/>
+            <line x1="30" y1="127" x2="190" y2="127" stroke="#cf222e" stroke-width="2"/>
+            <polygon points="110,127 156,52 72,38" fill="none" stroke="#0969da" stroke-width="1.8"/>
+            <circle cx="110" cy="127" r="3.5" fill="#cf222e"/>
+            <text x="110" y="142" font-size="11" fill="#cf222e" text-anchor="middle" font-weight="bold">A</text>
+            <text x="164" y="51" font-size="11">B</text>
+            <text x="63" y="34" font-size="11" fill="#b56500" font-weight="bold">C</text>
+        </svg>`,
+        parts: [
+            {
+                title: "a. Nilai x",
+                steps: [
+                    "Menurut Teorema 7 (Alternate Segment), sudut antara garis singgung di A dan tali busur AB sama besar dengan sudut keliling ∠ACB di seberangnya.",
+                    "Buat persamaan: 3x + 10 = 5x − 30.",
+                    "Pindahkan suku: 10 + 30 = 5x − 3x → 40 = 2x → x = 20.",
+                ],
+                answer: "x = 20",
+            },
+            {
+                title: "b. Besar sudut garis singgung dan tali busur AB",
+                steps: ["Substitusi x = 20 ke (3x + 10)° = 3(20) + 10 = 60 + 10 = 70°."],
+                answer: "Sudut = 70°",
+            },
+            {
+                title: "c. Besar sudut ACB",
+                steps: ["Substitusi x = 20 ke (5x − 30)° = 5(20) − 30 = 100 − 30 = 70° (sama besar)."],
+                answer: "∠ACB = 70°",
+            },
+        ],
+    },
+    {
+        num: 6,
+        theorem: "Teorema 8: Garis Pusat ⊥ Tali Busur (Apotema)",
+        simMod: "chord",
+        question: "Sebuah lingkaran berpusat O memiliki jari-jari 13 cm. Tali busur AB berjarak 5 cm dari titik pusat O. Jika OM tegak lurus AB di titik M, tentukan:",
+        subs: ["a. Panjang AM.", "b. Panjang AB."],
+        svg: `<svg width="220" height="165" viewBox="0 0 220 165">
+            <circle cx="110" cy="80" r="56" fill="none" stroke="#334155" stroke-width="2"/>
+            <line x1="62" y1="110" x2="158" y2="110" stroke="#1a7f37" stroke-width="2.4"/>
+            <line x1="110" y1="80" x2="62" y2="110" stroke="#0969da" stroke-width="2"/>
+            <line x1="110" y1="80" x2="110" y2="110" stroke="#cf222e" stroke-width="2"/>
+            <text x="72" y="88" font-size="10" fill="#0969da" font-weight="bold">13 cm</text>
+            <text x="115" y="98" font-size="10" fill="#cf222e" font-weight="bold">5 cm</text>
+            <text x="102" y="72" font-size="11">O</text><text x="110" y="124" font-size="11" fill="#cf222e" text-anchor="middle">M</text>
+            <text x="50" y="116" font-size="11">A</text><text x="164" y="116" font-size="11">B</text>
+        </svg>`,
+        parts: [
+            {
+                title: "a. Panjang AM",
+                steps: [
+                    "Segitiga OMA siku-siku di M dengan sisi miring OA = jari-jari = 13 cm dan OM = 5 cm.",
+                    "Gunakan Pythagoras: AM = √(OA² − OM²) = √(13² − 5²) = √(169 − 25) = √144.",
+                ],
+                answer: "AM = 12 cm",
+            },
+            {
+                title: "b. Panjang AB",
+                steps: [
+                    "Garis OM tegak lurus tali busur AB sehingga membagi AB menjadi dua sama panjang (AM = MB).",
+                    "Maka AB = 2 × AM = 2 × 12 = 24 cm.",
+                ],
+                answer: "AB = 24 cm",
+            },
+        ],
+    },
+    {
+        num: 7,
+        theorem: "Teorema 11: Perpotongan Dua Tali Busur di Dalam",
+        simMod: "power",
+        question: "Dua tali busur AB dan CD berpotongan di titik E di dalam sebuah lingkaran. Diketahui AE = (x + 2) cm, EB = (x + 4) cm, CE = (x + 1) cm, ED = (x + 7) cm. Tentukan:",
+        subs: ["a. Nilai x.", "b. Panjang AE, EB, CE, dan ED."],
+        svg: `<svg width="220" height="165" viewBox="0 0 220 165">
+            <circle cx="110" cy="82" r="56" fill="none" stroke="#334155" stroke-width="2"/>
+            <line x1="62" y1="54" x2="156" y2="112" stroke="#0969da" stroke-width="2"/>
+            <line x1="150" y1="44" x2="76" y2="126" stroke="#1a7f37" stroke-width="2"/>
+            <circle cx="112" cy="85" r="3.5" fill="#cf222e"/>
+            <text x="50" y="50" font-size="11">A</text><text x="162" y="118" font-size="11">B</text>
+            <text x="155" y="40" font-size="11">C</text><text x="66" y="134" font-size="11">D</text>
+            <text x="122" y="84" font-size="11" fill="#cf222e" font-weight="bold">E</text>
+        </svg>`,
+        parts: [
+            {
+                title: "a. Nilai x",
+                steps: [
+                    "Gunakan Teorema 11 (perpotongan tali busur di dalam): AE × EB = CE × ED.",
+                    "Substitusi: (x + 2)(x + 4) = (x + 1)(x + 7).",
+                    "Kalikan kedua ruas: x² + 6x + 8 = x² + 8x + 7.",
+                    "Kurangi x² di kedua ruas: 6x + 8 = 8x + 7 → 8 − 7 = 8x − 6x → 1 = 2x → x = ½ = 0,5.",
+                ],
+                answer: "x = 0,5 (atau ½)",
+            },
+            {
+                title: "b. Panjang AE, EB, CE, dan ED",
+                steps: [
+                    "AE = x + 2 = 0,5 + 2 = 2,5 cm.",
+                    "EB = x + 4 = 0,5 + 4 = 4,5 cm.",
+                    "CE = x + 1 = 0,5 + 1 = 1,5 cm.",
+                    "ED = x + 7 = 0,5 + 7 = 7,5 cm (cek: 2,5 × 4,5 = 11,25 dan 1,5 × 7,5 = 11,25).",
+                ],
+                answer: "AE = 2,5 cm, EB = 4,5 cm, CE = 1,5 cm, ED = 7,5 cm",
+            },
+        ],
+    },
+    {
+        num: 8,
+        theorem: "Teorema 8: Apotema & Tali Busur + Luas Segitiga",
+        simMod: "chord",
+        question: "Sebuah lingkaran berpusat O memiliki jari-jari 17 cm. Tali busur AB berjarak 8 cm dari titik pusat O. Garis OM tegak lurus AB di titik M. Tentukan:",
+        subs: [
+            "a. Panjang AM.",
+            "b. Panjang AB.",
+            "c. Luas segitiga OAB.",
+            "d. Jika jarak pusat lingkaran ke tali busur CD adalah 15 cm, tentukan panjang CD.",
+        ],
+        svg: `<svg width="220" height="165" viewBox="0 0 220 165">
+            <circle cx="110" cy="82" r="58" fill="none" stroke="#334155" stroke-width="2"/>
+            <line x1="60" y1="112" x2="160" y2="112" stroke="#1a7f37" stroke-width="2.4"/>
+            <line x1="110" y1="82" x2="60" y2="112" stroke="#0969da" stroke-width="2"/>
+            <line x1="110" y1="82" x2="160" y2="112" stroke="#0969da" stroke-width="1.6" stroke-dasharray="4 3"/>
+            <line x1="110" y1="82" x2="110" y2="112" stroke="#cf222e" stroke-width="2"/>
+            <line x1="80" y1="34" x2="140" y2="34" stroke="#8250df" stroke-width="2.2"/>
+            <line x1="110" y1="82" x2="110" y2="34" stroke="#b56500" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <text x="72" y="92" font-size="10" fill="#0969da" font-weight="bold">17</text>
+            <text x="114" y="100" font-size="10" fill="#cf222e" font-weight="bold">8</text>
+            <text x="114" y="58" font-size="10" fill="#b56500" font-weight="bold">15</text>
+            <text x="48" y="118" font-size="10">A</text><text x="166" y="118" font-size="10">B</text>
+            <text x="70" y="34" font-size="10" fill="#8250df">C</text><text x="144" y="34" font-size="10" fill="#8250df">D</text>
+        </svg>`,
+        parts: [
+            {
+                title: "a. Panjang AM",
+                steps: [
+                    "Pada ΔOAM siku-siku di M: OA = 17 cm dan OM = 8 cm.",
+                    "Pythagoras: AM = √(OA² − OM²) = √(17² − 8²) = √(289 − 64) = √225.",
+                ],
+                answer: "AM = 15 cm",
+            },
+            {
+                title: "b. Panjang AB",
+                steps: ["Karena OM ⊥ AB membagi dua sama panjang: AB = 2 × AM = 2 × 15."],
+                answer: "AB = 30 cm",
+            },
+            {
+                title: "c. Luas segitiga OAB",
+                steps: ["Alas = AB = 30 cm dan tinggi = OM = 8 cm → Luas = ½ × 30 × 8 = 120."],
+                answer: "Luas ΔOAB = 120 cm²",
+            },
+            {
+                title: "d. Panjang tali busur CD (jarak dari pusat 15 cm)",
+                steps: [
+                    "Misalkan ON ⊥ CD di N dengan ON = 15 cm dan jari-jari OC = 17 cm.",
+                    "Pythagoras pada ΔOCN: CN = √(17² − 15²) = √(289 − 225) = √64 = 8 cm.",
+                    "Panjang CD = 2 × CN = 2 × 8 = 16 cm.",
+                ],
+                answer: "CD = 16 cm",
+            },
+        ],
+    },
+];
+
+let allSolutionsVisible = true;
+
+function renderExam() {
+    const jump = document.getElementById("exam-jump");
+    jump.innerHTML = EXAM_SOLUTIONS.map(
+        (ex) => `<a class="jump-pill" href="#exam-${ex.num}">Soal ${ex.num}</a>`
+    ).join("");
+
+    const list = document.getElementById("exam-list");
+    list.innerHTML = EXAM_SOLUTIONS.map(
+        (ex) => `
+        <article class="theorem-card" id="exam-${ex.num}">
+            <div class="theorem-head">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <h3>Soal ${ex.num}</h3>
+                    <span class="badge">${ex.theorem}</span>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="mini-btn exam-sim-btn" data-sim="${ex.simMod}">Lihat Simulasi</button>
+                    <button class="mini-btn exam-toggle-btn" data-num="${ex.num}">${allSolutionsVisible ? "Sembunyikan Pembahasan" : "Tampilkan Pembahasan"}</button>
+                </div>
+            </div>
+            <div class="theorem-body">
+                <div class="materi-svg">${ex.svg}</div>
+                <div>
+                    <p class="exam-question">${ex.question}</p>
+                    <ul class="exam-sub">${ex.subs.map((s) => `<li>${s}</li>`).join("")}</ul>
+                    <div class="solution-wrap ${allSolutionsVisible ? "" : "hidden"}" id="sol-wrap-${ex.num}">
+                        ${ex.parts
+                            .map(
+                                (pt) => `
+                            <div class="sol-part">
+                                <div class="sol-part-title">${pt.title}</div>
+                                <ol class="sol-steps">${pt.steps.map((st) => `<li>${st}</li>`).join("")}</ol>
+                                <div class="final-ans">Jawaban: ${pt.answer}</div>
+                            </div>`
+                            )
+                            .join("")}
+                    </div>
+                </div>
+            </div>
+        </article>`
+    ).join("");
+
+    list.querySelectorAll(".exam-sim-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            loadModule(btn.dataset.sim);
+            switchTab("simulasi");
+        });
+    });
+
+    list.querySelectorAll(".exam-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const wrap = document.getElementById("sol-wrap-" + btn.dataset.num);
+            const hidden = wrap.classList.toggle("hidden");
+            btn.textContent = hidden ? "Tampilkan Pembahasan" : "Sembunyikan Pembahasan";
+        });
+    });
+}
+
+document.getElementById("toggle-all-sol").addEventListener("click", (e) => {
+    allSolutionsVisible = !allSolutionsVisible;
+    e.target.textContent = allSolutionsVisible ? "Sembunyikan Semua Pembahasan" : "Tampilkan Semua Pembahasan";
+    renderExam();
+});
+
 // ==================== INISIALISASI ====================
 renderBasicParts();
 loadModule("central");
 renderMateri();
 renderQuiz();
+renderExam();
